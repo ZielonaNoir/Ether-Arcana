@@ -231,7 +231,7 @@
 - **AI 模型集成：** 
   - **主要引擎：** Kimi (Moonshot AI) - 性价比高，用于日常解读
   - **备用引擎：** Gemini 1.5 Pro（多模态支持，复杂场景）
-- **TTS 功能：** FishVoice 情绪化语音合成
+- **TTS 功能：** FishAudio 情绪化语音合成
 - **API 路由：** Next.js API Routes
 - **支付系统：** Stripe Payment Links（积分充值）
 
@@ -350,9 +350,9 @@
 
 ---
 
-### 6.3 FishVoice 语音输出
+### 6.3 FishAudio 语音输出
 
-**需求描述：** 基于 FishVoice 的语音合成，支持多种风格音色
+**需求描述：** 基于 FishAudio 的语音合成，支持多种风格音色
 
 **功能点：**
 - AI 解读完成后自动生成语音
@@ -371,7 +371,7 @@
 - 实时语音对话：5 积分/分钟
 
 **技术要求：**
-- 集成 FishVoice API
+- 集成 FishAudio API
 - 音频流处理
 - WebSocket 实时通信（实时对话功能）
 
@@ -470,7 +470,7 @@
 - [ ] AI Agent 多轮对话功能正常
 - [ ] 积分系统正确扣费和充值
 - [ ] 免费20次限制正确执行
-- [ ] FishVoice 语音输出正常
+- [ ] FishAudio 语音输出正常
 - [ ] 塔罗牌视觉效果正确应用
 - [ ] 支付系统集成正常
 

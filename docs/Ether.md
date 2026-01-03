@@ -98,6 +98,6 @@ export const VisionController = () => {
 
 * [ ] **多模态接入：** 利用 Next.js API Routes 代理 Gemini 1.5 Pro，处理手势视频流的直接解读（实验性）。
 * [ ] **情绪 TTS 同步：** 在 `app/api/tts/route.ts` 中实现音频流切片分发，让声音在文字浮现时同步响起。
-* [ ] **分账系统：** 接入基于 Next.js API Routes 的简易支付回调验证。
+* [x] **分账系统：** 接入基于 Next.js API Routes 的简易支付回调验证。✅ 已完成
 
 ---

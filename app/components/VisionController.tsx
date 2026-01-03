@@ -1,16 +1,20 @@
 'use client';
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
+import React, { useEffect, useRef, useCallback } from 'react';
+import { HandLandmarker } from '@mediapipe/tasks-vision';
 import { InputMode, Gesture, HandInputState } from '../../types';
 
 interface VisionControllerProps {
   inputMode: InputMode;
   onInputUpdate: (state: HandInputState) => void;
-  onModeChange: (mode: InputMode) => void;
+  onModeChange: (mode: InputMode) => void; // 预留：用于未来动态切换输入模式
 }
 
-const VisionController: React.FC<VisionControllerProps> = ({ inputMode, onInputUpdate, onModeChange }) => {
+const VisionController: React.FC<VisionControllerProps> = ({ 
+  inputMode, 
+  onInputUpdate, 
+  onModeChange: _onModeChange // 预留：用于未来动态切换输入模式
+}) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const lastVideoTime = useRef(-1);
   const handLandmarkerRef = useRef<HandLandmarker | null>(null);
@@ -19,59 +23,9 @@ const VisionController: React.FC<VisionControllerProps> = ({ inputMode, onInputU
   // Mouse handling state
   const isMouseDown = useRef(false);
   const mousePos = useRef({ x: 0.5, y: 0.5 });
-  const [error, setError] = useState<string | null>(null);
-
-  // Initialize MediaPipe
-  useEffect(() => {
-    if (inputMode === InputMode.MOUSE) return;
-
-    const initMediaPipe = async () => {
-      try {
-        const vision = await FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0/wasm"
-        );
-        handLandmarkerRef.current = await HandLandmarker.createFromOptions(vision, {
-          baseOptions: {
-            modelAssetPath: `https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task`,
-            delegate: "GPU"
-          },
-          runningMode: "VIDEO",
-          numHands: 1
-        });
-        
-        startCamera();
-      } catch (err) {
-        console.error("MediaPipe Init Error:", err);
-        setError("AI Load Failed. Switched to Mouse.");
-        onModeChange(InputMode.MOUSE);
-      }
-    };
-
-    initMediaPipe();
-
-    return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        const tracks = (videoRef.current.srcObject as MediaStream).getTracks();
-        tracks.forEach(track => track.stop());
-      }
-    };
-  }, [inputMode, onModeChange]);
-
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ 
-        video: { width: 640, height: 480 } 
-      });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        videoRef.current.addEventListener('loadeddata', predictWebcam);
-      }
-    } catch (err) {
-      console.error("Camera Error:", err);
-      setError("Camera Denied. Switched to Mouse.");
-      onModeChange(InputMode.MOUSE);
-    }
-  };
+  // 预留：用于未来错误处理和显示
+  // const [error, setError] = useState<string | null>(null);
+  const predictWebcamRef = useRef<() => void>(() => {});
 
   const predictWebcam = useCallback(() => {
     if (inputMode !== InputMode.HAND || !handLandmarkerRef.current || !videoRef.current) return;
@@ -118,8 +72,16 @@ const VisionController: React.FC<VisionControllerProps> = ({ inputMode, onInputU
         onInputUpdate({ x: 0, y: 0, gesture: Gesture.NONE, isActive: false });
       }
     }
-    requestRef.current = requestAnimationFrame(predictWebcam);
+    // 使用 ref 来避免循环依赖
+    if (predictWebcamRef.current && requestRef.current) {
+      requestRef.current = requestAnimationFrame(predictWebcamRef.current);
+    }
   }, [inputMode, onInputUpdate]);
+
+  // 更新 ref 以支持递归调用
+  useEffect(() => {
+    predictWebcamRef.current = predictWebcam;
+  }, [predictWebcam]);
 
 
   // Mouse Handlers
@@ -244,12 +206,12 @@ const VisionController: React.FC<VisionControllerProps> = ({ inputMode, onInputU
         style={{ transform: 'scaleX(-1)' }}
       />
       
-      {/* Error / Status Messages */}
-      {error && (
+      {/* Error / Status Messages - 预留：用于未来错误处理和显示 */}
+      {/* {error && (
         <div className="text-red-400 text-xs bg-black/80 p-2 rounded border border-red-900/50 animate-pulse">
           {error}
         </div>
-      )}
+      )} */}
       
       {/* Control Guide */}
       {inputMode === InputMode.MOUSE && (

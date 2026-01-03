@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "../poke/poke.css";
 
 export const metadata: Metadata = {
   title: "Ether Arcana - Digital Tarot Divination",

@@ -22,20 +22,27 @@ const AshParticles: React.FC<AshParticlesProps> = ({ position, trigger, onComple
     const rnd = new Float32Array(count * 3);
     const life = new Float32Array(count);
     
-    // eslint-disable-next-line react-hooks/purity
+    // 粒子初始化需要随机数，这是预期的行为
     for (let i = 0; i < count; i++) {
+      // eslint-disable-next-line react-hooks/purity
       pos[i * 3] = (Math.random() - 0.5) * 2.0; 
+      // eslint-disable-next-line react-hooks/purity
       pos[i * 3 + 1] = (Math.random() - 0.5) * 3.5; 
+      // eslint-disable-next-line react-hooks/purity
       pos[i * 3 + 2] = (Math.random() - 0.5) * 0.1; 
 
+      // eslint-disable-next-line react-hooks/purity
       rnd[i * 3] = (Math.random() - 0.5); 
+      // eslint-disable-next-line react-hooks/purity
       rnd[i * 3 + 1] = Math.random();     
+      // eslint-disable-next-line react-hooks/purity
       rnd[i * 3 + 2] = (Math.random() - 0.5); 
       
+      // eslint-disable-next-line react-hooks/purity
       life[i] = 0.5 + Math.random() * 0.5;
     }
     return [pos, rnd, life];
-  }, []);
+  }, [count]);
 
   const uniforms = useMemo(() => ({
     uTime: { value: 0 },
