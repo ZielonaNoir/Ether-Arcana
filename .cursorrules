@@ -21,6 +21,7 @@
 ### 其他依赖
 - **MediaPipe Tasks Vision**: ^0.10.22-rc.20250304 (手势识别)
 - **hover-tilt**: ^1.0.0 (卡片悬停效果)
+- **@iconify/react**: ^6.0.2 (图标库)
 
 ## 核心能力
 
@@ -94,6 +95,17 @@ scripts/         # 构建和工具脚本
 - 复杂动画使用 CSS Keyframes（定义在 `globals.css`）
 - 3D 效果使用 Three.js Shader 或 CSS 3D Transform
 - 响应式设计：移动端优先
+
+### 图标规范
+- **统一使用 Iconify**：所有图标必须使用 `@iconify/react` 库，通过 `app/components/Icon.tsx` 组件使用
+- **禁止使用表情符号**：不得在代码中直接使用 emoji 表情符号（🔮、💬、🎤、⚖️、🔥、🌙、📚 等）
+- **图标命名**：优先使用 Material Design Icons (mdi) 图标集
+- **图标库地址**：https://icon-sets.iconify.design/
+- **使用示例**：
+  ```tsx
+  import { Icon } from './components/Icon';
+  <Icon icon="mdi:crystal-ball" width="1em" height="1em" />
+  ```
 
 ### 性能最佳实践
 - 使用 `useMemo` 缓存计算结果

@@ -88,3 +88,208 @@ body {
     transform: scale(1.2);
   }
 }
+
+/* 按钮点击动画 */
+@keyframes button-click {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes button-ripple {
+  0% {
+    transform: scale(0);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(4);
+    opacity: 0;
+  }
+}
+
+@keyframes button-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(251, 191, 36, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px 5px rgba(251, 191, 36, 0.4);
+  }
+}
+
+@keyframes button-glow-indigo {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+  }
+  50% {
+    box-shadow: 0 0 20px 5px rgba(99, 102, 241, 0.4);
+  }
+}
+
+@keyframes page-fade-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+}
+
+@keyframes content-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes question-input-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes example-item-fade-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes loading-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes loading-dot {
+  0%, 80%, 100% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.2);
+    opacity: 1;
+  }
+}
+
+.animate-loading-bar {
+  animation: loading-bar 1.5s ease-in-out infinite;
+}
+
+.animate-loading-dot {
+  animation: loading-dot 1.4s ease-in-out infinite;
+}
+
+.animate-loading-dot-delay-0 {
+  animation-delay: 0ms;
+}
+
+.animate-loading-dot-delay-200 {
+  animation-delay: 200ms;
+}
+
+.animate-loading-dot-delay-400 {
+  animation-delay: 400ms;
+}
+
+.page-fade-in {
+  animation: page-fade-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.question-input-enter {
+  animation: question-input-slide-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+.example-item-enter {
+  animation: example-item-fade-in 0.4s ease-out forwards;
+  animation-delay: var(--example-delay, 0ms);
+}
+
+.button-click-animation {
+  animation: button-click 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.button-glow-animation {
+  animation: button-glow 0.6s ease-out;
+}
+
+.button-glow-indigo-animation {
+  animation: button-glow-indigo 0.6s ease-out;
+}
+
+.page-fade-out {
+  animation: page-fade-out 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* 涟漪效果 */
+.button-ripple {
+  position: absolute;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  left: var(--ripple-x, 0);
+  top: var(--ripple-y, 0);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: button-ripple 0.6s ease-out;
+}
+
+.button-ripple-amber {
+  background-color: rgba(251, 191, 36, 0.3);
+}
+
+.button-ripple-indigo {
+  background-color: rgba(99, 102, 241, 0.3);
+}
+
+/* 背景纹理 */
+.bg-stardust {
+  background-image: url("https://www.transparenttextures.com/patterns/stardust.png");
+}
+
+/* 动态动画延迟 - 使用 data 属性 */
+.history-item[data-delay="0"] { animation-delay: 0ms; }
+.history-item[data-delay="100"] { animation-delay: 100ms; }
+.history-item[data-delay="200"] { animation-delay: 200ms; }
+.history-item[data-delay="300"] { animation-delay: 300ms; }
+.history-item[data-delay="400"] { animation-delay: 400ms; }
+.history-item[data-delay="500"] { animation-delay: 500ms; }
+.history-item[data-delay="600"] { animation-delay: 600ms; }
+.history-item[data-delay="700"] { animation-delay: 700ms; }
+.history-item[data-delay="800"] { animation-delay: 800ms; }
+.history-item[data-delay="900"] { animation-delay: 900ms; }
+.history-item[data-delay="1000"] { animation-delay: 1000ms; }

@@ -86,17 +86,30 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setError(null);
 
     try {
-      const { error: googleError } = await supabase.auth.signInWithOAuth({
+      const { data, error: googleError } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
           redirectTo: `${window.location.origin}/auth/callback`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
         },
       });
 
-      if (googleError) throw googleError;
+      if (googleError) {
+        throw googleError;
+      }
+
+      // OAuth 会重定向，所以这里不需要处理成功情况
+      // 如果返回了 URL，说明重定向成功
+      if (data?.url) {
+        // 重定向到 Google 登录页面
+        window.location.href = data.url;
+      }
     } catch (err) {
       console.error('Google Sign In Error:', err);
-      setError(err instanceof Error ? err.message : 'Google 登录失败');
+      setError(err instanceof Error ? err.message : 'Google 登录失败，请检查网络连接或稍后重试');
       setLoading(false);
     }
   };

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { Icon } from './Icon';
 import { DrawResult } from '../../types';
 import { InterpretationStyle } from './AIInterpretation';
 import { consumeCredits, hasEnoughCredits, CREDIT_COSTS } from '../lib/credits-supabase';
@@ -249,7 +250,9 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
         <div className="flex-1 overflow-y-auto p-6 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
           {messages.length === 0 && (
             <div className="text-center text-slate-500 py-12">
-              <div className="text-4xl mb-4">💬</div>
+              <div className="text-4xl mb-4 flex items-center justify-center">
+                <Icon icon="mdi:message-text" width="4rem" height="4rem" />
+              </div>
               <div className="font-serif text-lg mb-2">开始与 AI 对话</div>
               <div className="text-sm">您可以追问、细化解读，或深入探讨塔罗牌的含义</div>
             </div>

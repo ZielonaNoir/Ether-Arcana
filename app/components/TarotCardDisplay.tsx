@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { CardData, DrawResult } from '../../types';
 import { CARD_BACK_URL } from '../lib/constants';
 import { getCardDataAttributes, getCardClassName } from '../lib/card-visual-effects';
@@ -24,6 +24,7 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
   className = '',
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const [isRevealed, setIsRevealed] = useState(true); // 默认显示正面（已抽出的牌）
 
   const sizeClasses: Record<string, string> = {
     small: 'w-24 h-40',
@@ -84,44 +85,89 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
   const visualClassName = getCardClassName(card, isReversed);
   const dataAttributes = getCardDataAttributes(card, isReversed);
 
+  // 点击翻转卡片
+  const handleCardClick = () => {
+    if (interactive) {
+      setIsRevealed(!isRevealed);
+    }
+  };
+
   return (
     <div
       ref={cardRef}
-      className={`card ${visualClassName} ${sizeClasses[size]} ${className} ${interactive ? 'cursor-pointer' : ''} overflow-hidden rounded-sm`}
+      className={`card ${visualClassName} ${sizeClasses[size]} ${className} ${interactive ? 'cursor-pointer' : ''} overflow-hidden rounded-sm ${isRevealed ? 'revealed' : ''}`}
       {...dataAttributes}
+      onClick={handleCardClick}
+      style={{
+        position: 'relative',
+        transformStyle: 'preserve-3d',
+      }}
     >
       {/* Pokemon Cards CSS 结构 */}
-      <div className="card__translater">
-        <div className="card__rotator">
+      <div className="card__translater" style={{ width: '100%', height: '100%', position: 'relative' }}>
+        <div 
+          className="card__rotator"
+          style={{
+            '--rx': isRevealed ? '0deg' : '180deg',
+            width: '100%',
+            height: '100%',
+            position: 'relative',
+          } as React.CSSProperties & { '--rx': string }}
+        >
           {/* 卡片背面 */}
-          <div className="card__back">
+          <div 
+            className="card__back"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+            }}
+          >
             <img
               src={CARD_BACK_URL}
               alt="Card Back"
-              className="absolute inset-0 w-full h-full"
               style={{ 
-                objectFit: 'cover', 
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
                 objectPosition: 'center',
-                minWidth: '100%',
-                minHeight: '100%',
+                display: 'block',
               }}
             />
           </div>
           
           {/* 卡片正面 */}
-          <div className="card__front">
+          <div 
+            className="card__front"
+            style={{
+              position: 'absolute',
+              inset: 0,
+              backfaceVisibility: 'hidden',
+              WebkitBackfaceVisibility: 'hidden',
+            }}
+          >
             <img
               src={card.image}
               alt={card.name}
-              className={`absolute inset-0 w-full h-full ${isReversed ? 'scale-y-[-1]' : ''}`}
+              className={isReversed ? 'scale-y-[-1]' : ''}
               style={{
+                width: '100%',
+                height: '100%',
                 objectFit: 'cover',
                 objectPosition: 'center',
-                minWidth: '100%',
-                minHeight: '100%',
+                display: 'block',
                 filter: isReversed 
                   ? 'brightness(0.7) contrast(1.2) saturate(0.8) hue-rotate(180deg)' 
                   : 'brightness(1.0) contrast(1.0) saturate(1.0)',
+              }}
+              onError={(e) => {
+                console.error('Failed to load card image:', card.image);
+                console.error('Card data:', { id: card.id, name: card.name, image: card.image });
+                (e.target as HTMLImageElement).style.display = 'none';
+              }}
+              onLoad={() => {
+                console.log('Card image loaded successfully:', card.image, 'for card:', card.name);
               }}
             />
             
@@ -202,19 +248,21 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
  */
 export const HistoryCard: React.FC<{ result: DrawResult }> = ({ result }) => {
   return (
-    <div className="flex items-start gap-4">
-      <TarotCardDisplay
-        card={result.card}
-        isReversed={result.isReversed}
-        size="small"
-        interactive={true}
-      />
-      <div className="flex-1">
-        <h3 className="text-lg font-bold cinzel text-amber-200">{result.card.name}</h3>
-        <span className="text-xs uppercase tracking-wider text-slate-400">
+    <div className="flex items-start gap-3 sm:gap-4">
+      <div className="flex-shrink-0">
+        <TarotCardDisplay
+          card={result.card}
+          isReversed={result.isReversed}
+          size="small"
+          interactive={true}
+        />
+      </div>
+      <div className="flex-1 min-w-0">
+        <h3 className="text-base sm:text-lg font-bold cinzel text-amber-200 truncate">{result.card.name}</h3>
+        <span className="text-xs uppercase tracking-wider text-slate-400 block mt-1">
           {result.isReversed ? "Reversed · 逆位" : "Upright · 正位"}
         </span>
-        <p className="text-sm leading-relaxed text-slate-300 font-serif mt-2">
+        <p className="text-xs sm:text-sm leading-relaxed text-slate-300 font-serif mt-2 line-clamp-3">
           {result.isReversed ? result.card.meaningReversed : result.card.meaningUpright}
         </p>
       </div>
