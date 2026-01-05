@@ -42,3 +42,7 @@ next-env.d.ts
 
 # docs
 /docs
+
+# deployment
+deploy.tar.gz
+*.tar.gz
