@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { CardData, DrawResult } from '../../types';
 import { CARD_BACK_URL } from '../lib/constants';
 import { getCardDataAttributes, getCardClassName } from '../lib/card-visual-effects';
@@ -105,7 +106,7 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
     >
       {/* Pokemon Cards CSS 结构 */}
       <div className="card__translater" style={{ width: '100%', height: '100%', position: 'relative' }}>
-        <div 
+        <div
           className="card__rotator"
           style={{
             '--rx': isRevealed ? '0deg' : '180deg',
@@ -115,7 +116,7 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
           } as React.CSSProperties & { '--rx': string }}
         >
           {/* 卡片背面 */}
-          <div 
+          <div
             className="card__back"
             style={{
               position: 'absolute',
@@ -124,21 +125,17 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
               WebkitBackfaceVisibility: 'hidden',
             }}
           >
-            <img
+            <Image
               src={CARD_BACK_URL}
               alt="Card Back"
-              style={{ 
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center',
-                display: 'block',
-              }}
+              fill
+              className="object-cover object-center"
+              unoptimized
             />
           </div>
-          
+
           {/* 卡片正面 */}
-          <div 
+          <div
             className="card__front"
             style={{
               position: 'absolute',
@@ -147,92 +144,49 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
               WebkitBackfaceVisibility: 'hidden',
             }}
           >
-            <img
+            <Image
               src={card.image}
               alt={card.name}
-              className={isReversed ? 'scale-y-[-1]' : ''}
+              fill
+              className={`object-cover object-center ${isReversed ? 'scale-y-[-1]' : ''}`}
               style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                objectPosition: 'center',
-                display: 'block',
-                filter: isReversed 
-                  ? 'brightness(0.7) contrast(1.2) saturate(0.8) hue-rotate(180deg)' 
+                filter: isReversed
+                  ? 'brightness(0.7) contrast(1.2) saturate(0.8) hue-rotate(180deg)'
                   : 'brightness(1.0) contrast(1.0) saturate(1.0)',
               }}
-              onError={(e) => {
-                console.error('Failed to load card image:', card.image);
-                console.error('Card data:', { id: card.id, name: card.name, image: card.image });
-                (e.target as HTMLImageElement).style.display = 'none';
-              }}
-              onLoad={() => {
-                console.log('Card image loaded successfully:', card.image, 'for card:', card.name);
-              }}
+              unoptimized
             />
-            
+
             {/* 视觉效果层 */}
             <div className="card__shine" />
             <div className="card__glare" />
-            
-            {/* 逆位标识 - 优雅设计 */}
+
+            {/* 逆位标识 - 简洁设计，符合首页设计语言 */}
             {isReversed && (
-              <div 
-                className="absolute top-3 right-3 z-20"
-                style={{
-                  animation: 'reversed-badge-appear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
-                }}
+              <div
+                className="absolute top-1.5 right-1.5 z-20"
               >
-                <div className="relative">
-                  {/* 背景光晕效果 */}
-                  <div 
-                    className="absolute inset-0 blur-md opacity-60"
+                <div
+                  className="px-1.5 py-0.5 bg-slate-900/80 backdrop-blur-sm border border-amber-500/30 rounded-sm"
+                  style={{
+                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3)',
+                  }}
+                >
+                  <span
+                    className="text-xs font-serif tracking-wider text-amber-200"
                     style={{
-                      background: 'radial-gradient(circle, rgba(139, 92, 246, 0.6) 0%, rgba(99, 102, 241, 0.3) 50%, transparent 100%)',
-                      transform: 'scale(1.5)',
-                    }}
-                  />
-                  
-                  {/* 主容器 */}
-                  <div 
-                    className="relative px-1 py-0.5 rounded-lg backdrop-blur-sm border"
-                    style={{
-                      background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.85) 0%, rgba(99, 102, 241, 0.75) 100%)',
-                      borderColor: 'rgba(196, 181, 253, 0.1)',
-                      borderWidth: '0.2px',
-                      boxShadow: '0 4px 12px rgba(139, 92, 246, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
+                      fontFamily: "'Cormorant Garamond', serif",
                     }}
                   >
-                    {/* 文字 */}
-                    <span 
-                      className="text-sm font-serif tracking-wider"
-                      style={{
-                        fontFamily: "'Cormorant Garamond', serif",
-                        color: '#fef3c7',
-                        textShadow: '0 1px 2px rgba(0, 0, 0, 0.3), 0 0 8px rgba(196, 181, 253, 0.5)',
-                        letterSpacing: '0.1em',
-                      }}
-                    >
-                      逆
-                    </span>
-                    
-                    {/* 装饰性光点 */}
-                    <div 
-                      className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full"
-                      style={{
-                        background: 'radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, transparent 70%)',
-                        boxShadow: '0 0 4px rgba(255, 255, 255, 0.8)',
-                        animation: 'reversed-badge-glow 2s ease-in-out infinite',
-                      }}
-                    />
-                  </div>
+                    逆
+                  </span>
                 </div>
               </div>
             )}
           </div>
         </div>
       </div>
-      
+
       {/* 卡片信息（可选）- fill 模式下也隐藏 */}
       {size !== 'small' && size !== 'fill' && (
         <div className="absolute bottom-0 left-0 right-0 text-center pb-2 z-10">

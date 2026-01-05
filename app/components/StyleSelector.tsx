@@ -46,30 +46,29 @@ export const StyleSelector: React.FC<StyleSelectorProps> = ({
   ];
 
   return (
-    <div className={`space-y-3 ${className}`}>
-      <div className="text-xs sm:text-sm text-slate-400 uppercase tracking-wider mb-2">
+    <div className={`space-y-2 ${className}`}>
+      <div className="text-xs text-slate-500 uppercase tracking-wider">
         解读风格
       </div>
-      <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 gap-1.5">
         {styles.map((style) => (
           <button
             key={style.value}
             type="button"
             onClick={() => onStyleChange(style.value)}
-            className={`relative px-2 sm:px-4 py-2 sm:py-3 rounded-lg border transition-all duration-300
+            className={`relative px-2 py-2 rounded-sm border transition-all duration-300 backdrop-blur-sm
               ${
                 selectedStyle === style.value
-                  ? 'bg-amber-900/30 border-amber-500/50 text-amber-100 shadow-lg shadow-amber-900/20'
-                  : 'bg-slate-800/40 border-slate-700/30 text-slate-300 hover:bg-slate-800/60 hover:border-slate-600/50'
+                  ? 'bg-slate-800 border-amber-500/50 text-amber-100'
+                  : 'bg-slate-800/50 border-slate-700 text-slate-300 hover:bg-slate-800 hover:border-slate-600'
               }`}
           >
-            <div className="text-xl sm:text-2xl mb-0.5 sm:mb-1 flex items-center justify-center">
-              <Icon icon={style.icon} width="1.5em" height="1.5em" />
+            <div className="flex items-center gap-1.5">
+              <Icon icon={style.icon} width="1em" height="1em" className="flex-shrink-0" />
+              <span className="font-serif text-xs font-medium truncate">{style.label}</span>
             </div>
-            <div className="font-serif text-xs sm:text-sm font-semibold mb-0.5 truncate">{style.label}</div>
-            <div className="text-[10px] sm:text-xs opacity-70 line-clamp-2">{style.description}</div>
             {selectedStyle === style.value && (
-              <div className="absolute top-1 right-1 w-1.5 h-1.5 sm:w-2 sm:h-2 bg-amber-500 rounded-full" />
+              <div className="absolute top-1 right-1 w-1 h-1 bg-amber-400 rounded-full" />
             )}
           </button>
         ))}

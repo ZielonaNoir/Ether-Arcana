@@ -2,7 +2,7 @@
 
 import { supabase, TABLES } from './supabase';
 import { getCurrentUser } from './auth';
-import { DrawResult } from '../../types';
+import { DrawResult, CardType, CardSuit } from '../../types';
 
 /**
  * 抽牌历史管理工具函数
@@ -87,30 +87,58 @@ export async function getDrawHistory(limit: number = 100): Promise<DrawResult[]>
     // 注意：这里需要从 constants.ts 获取完整的卡片数据
     const { FULL_DECK } = await import('./constants');
     
-    return (data || []).map((record) => {
-      const card = FULL_DECK.find(c => c.id === record.card_id);
-      if (!card) {
-        // 如果找不到卡片，创建一个基本卡片对象
-        return {
-          card: {
-            id: record.card_id,
-            name: record.card_name || 'Unknown',
-            name_cn: record.card_name_cn || '未知',
-            meaningUpright: '',
-            meaningReversed: '',
-            image: '',
-          },
-          isReversed: record.is_reversed,
-          timestamp: new Date(record.timestamp).getTime(),
-        } as DrawResult;
-      }
-
-      return {
-        card,
-        isReversed: record.is_reversed,
-        timestamp: new Date(record.timestamp).getTime(),
-      } as DrawResult;
+    // 展开 cards JSONB 数组，将每条记录转换为多个 DrawResult
+    const results: DrawResult[] = [];
+    (data || []).forEach((record) => {
+      const cards = (record.cards as Array<{
+        card_id: number;
+        card_name: string;
+        card_name_cn: string;
+        is_reversed: boolean;
+        timestamp: number | string;
+      }>) || [];
+      
+      cards.forEach((cardData) => {
+        const card = FULL_DECK.find(c => c.id === cardData.card_id);
+        
+        // 确保 timestamp 是有效的数字
+        let timestamp: number;
+        if (typeof cardData.timestamp === 'number') {
+          timestamp = cardData.timestamp;
+        } else if (typeof cardData.timestamp === 'string') {
+          const parsed = new Date(cardData.timestamp).getTime();
+          timestamp = isNaN(parsed) ? new Date(record.created_at).getTime() : parsed;
+        } else {
+          timestamp = new Date(record.created_at).getTime();
+        }
+        
+        if (!card) {
+          // 如果找不到卡片，创建一个基本卡片对象
+          results.push({
+            card: {
+              id: cardData.card_id,
+              name: cardData.card_name || 'Unknown',
+              name_cn: cardData.card_name_cn || '未知',
+              meaningUpright: '',
+              meaningReversed: '',
+              image: '',
+              type: CardType.MINOR, // 默认值
+              suit: CardSuit.TRUMP, // 默认值
+            },
+            isReversed: cardData.is_reversed,
+            timestamp,
+          });
+        } else {
+          results.push({
+            card,
+            isReversed: cardData.is_reversed,
+            timestamp,
+          });
+        }
+      });
     });
+    
+    return results;
   } catch (error) {
     console.error('Failed to get draw history:', error);
     return [];

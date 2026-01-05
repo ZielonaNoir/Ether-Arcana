@@ -492,6 +492,9 @@ const ActiveCard = ({ inputState, onDraw, onCancel, cardData, initialPos, disabl
         targetRot: new THREE.Euler(0, 0, 0)
     });
 
+    // 粒子效果位置 - 卡片确认时的中心位置
+    const particlePosition = useMemo(() => new THREE.Vector3(0, 0.5, -2), []);
+
     const { camera } = useThree();
 
     useFrame((state, delta) => {
@@ -673,7 +676,7 @@ const ActiveCard = ({ inputState, onDraw, onCancel, cardData, initialPos, disabl
 
             <AshParticles
                 key={cardData.id}
-                position={initialPos}
+                position={particlePosition}
                 color="#fbbf24"
                 trigger={status === 'DISSOLVING'}
                 onComplete={() => {

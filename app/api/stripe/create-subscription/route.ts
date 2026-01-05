@@ -48,17 +48,17 @@ export async function POST(request: NextRequest) {
     const customerId = customer.id;
 
     // 获取 Price ID（从环境变量读取）
-    let priceId: string;
+    let priceId: string | undefined;
     
     if (planType === 'monthly') {
-      priceId = process.env.STRIPE_MONTHLY_PRICE_ID || 'price_1SlUwNJZSn7migGLHtDlpbS1';
+      priceId = process.env.STRIPE_MONTHLY_PRICE_ID;
     } else {
-      priceId = process.env.STRIPE_YEARLY_PRICE_ID || 'price_1SlUwQJZSn7migGLBNy06NYg';
+      priceId = process.env.STRIPE_YEARLY_PRICE_ID;
     }
 
     if (!priceId) {
       return NextResponse.json(
-        { error: 'Price ID not configured' },
+        { error: '价格 ID 未配置。请设置 STRIPE_MONTHLY_PRICE_ID 或 STRIPE_YEARLY_PRICE_ID 环境变量' },
         { status: 500 }
       );
     }

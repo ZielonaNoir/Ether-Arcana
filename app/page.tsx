@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useMemo, useEffect, createContext, useContext } from "react";
 import { useProgress } from "@react-three/drei";
+import Lenis from "lenis";
 import VisionController from "./components/VisionController";
 import Experience from "./components/Experience";
 import { HistoryCard, TarotCardDisplay } from "./components/TarotCardDisplay";
@@ -17,7 +18,7 @@ import CreditDisplay from "./components/CreditDisplay";
 import AuthModal from "./components/AuthModal";
 import UserProfile from "./components/UserProfile";
 import Particles from "./components/Particles";
-import Galaxy from "./components/Galaxy";
+import ColorBends from "./components/ColorBends";
 import { Icon } from "./components/Icon";
 import { onAuthStateChange, getCurrentUser } from "./lib/auth";
 import { saveDrawHistory, getDrawHistory } from "./lib/draw-history";
@@ -229,6 +230,8 @@ const GamePage = ({
         useState<InterpretationStyle>("standard");
     const [isLoaded, setIsLoaded] = useState(false);
     const [loadingProgress, setLoadingProgress] = useState({ progress: 0, active: true });
+    const historyScrollRef = useRef<HTMLDivElement>(null);
+    const lenisRef = useRef<Lenis | null>(null);
 
     // 使用 Context 来跟踪真实的加载进度
     const progressContextValue = useMemo(
@@ -314,6 +317,74 @@ const GamePage = ({
     const [currentMode, setCurrentMode] = useState(mode);
     const [hoverTiltLoaded, setHoverTiltLoaded] = useState(false);
 
+    // 初始化 Lenis 平滑滚动 - 使用官方 API 处理嵌套滚动容器
+    useEffect(() => {
+        if (!historyScrollRef.current || !isLoaded) return;
+
+        const scrollContainer = historyScrollRef.current;
+
+        let lenisInstance: Lenis | null = null;
+        let resizeObserver: ResizeObserver | null = null;
+        let rafId: number | null = null;
+
+        // 等待 DOM 完全渲染
+        const initTimeout = setTimeout(() => {
+            try {
+                // 根据官方文档，为嵌套滚动容器创建独立的 Lenis 实例
+                // 使用 wrapper 和 content 选项来指定滚动容器
+                const lenis = new Lenis({
+                    wrapper: scrollContainer,
+                    content: scrollContainer.firstElementChild as HTMLElement,
+                    duration: 1.2,
+                    easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                    smoothWheel: true,
+                    wheelMultiplier: 1, // 滚轮速度倍率：1 = 正常速度，>1 = 更快，<1 = 更慢
+                    touchMultiplier: 2, // 触摸速度倍率：2 = 触摸滚动速度是滚轮的2倍
+                });
+
+                lenisInstance = lenis;
+                lenisRef.current = lenis;
+
+                // 在内容变化时重新计算滚动范围
+                resizeObserver = new ResizeObserver(() => {
+                    if (lenisInstance) {
+                        lenisInstance.resize();
+                    }
+                });
+                resizeObserver.observe(scrollContainer);
+
+                function raf(time: number) {
+                    if (lenisInstance) {
+                        lenisInstance.raf(time);
+                        rafId = requestAnimationFrame(raf);
+                    }
+                }
+
+                rafId = requestAnimationFrame(raf);
+            } catch (error) {
+                console.error('Lenis initialization error:', error);
+                // 如果 Lenis 初始化失败，回退到原生滚动
+                scrollContainer.style.overflow = 'auto';
+            }
+        }, 100);
+
+        return () => {
+            clearTimeout(initTimeout);
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+            }
+            if (resizeObserver) {
+                resizeObserver.disconnect();
+            }
+            if (lenisInstance) {
+                lenisInstance.destroy();
+            }
+            if (lenisRef.current) {
+                lenisRef.current = null;
+            }
+        };
+    }, [isLoaded, history.length]); // 添加 history.length 依赖，确保内容更新后重新初始化
+
     // 检查用户认证状态并加载历史
     useEffect(() => {
         const checkUserAndLoadHistory = async () => {
@@ -374,22 +445,17 @@ const GamePage = ({
     return (
         <LoadingProgressContext.Provider value={progressContextValue}>
             <div className="relative w-full h-screen bg-slate-900 overflow-hidden">
-                {/* Galaxy Background - 最底层背景 */}
-                <div className="absolute inset-0 z-0">
-                    <Galaxy
+                {/* ColorBends Background - 最底层背景 */}
+                <div className="absolute inset-0 z-0 pointer-events-auto">
+                    <ColorBends
+                        rotation={-6}
+                        speed={0.16}
+                        scale={0.8}
+                        frequency={1}
+                        autoRotate={1}
                         transparent={true}
-                        mouseInteraction={true}
-                        mouseRepulsion={true}
-                        density={3}
-                        glowIntensity={1}
-                        saturation={1}
-                        hueShift={180}
-                        twinkleIntensity={1}
-                        rotationSpeed={0.05}
-                        repulsionStrength={10}
-                        autoCenterRepulsion={0}
-                        starSpeed={0.5}
-                        speed={0.1}
+                        colors={['#1e293b', '#0f172a', '#334155', '#6366f1', '#8b5cf6']}
+                        mouseInfluence={1}
                     />
                 </div>
 
@@ -480,94 +546,106 @@ const GamePage = ({
 
                 {/* UI: Header */}
                 {isLoaded && (
-                    <div className={`absolute top-0 left-0 right-0 p-2 sm:p-4 flex justify-between items-start pointer-events-none z-10 ${isMounted ? 'page-fade-in' : 'opacity-0'}`}>
-                        <button
-                            onClick={onExit}
-                            className="pointer-events-auto px-2 sm:px-4 py-1.5 sm:py-2 bg-slate-900/40 hover:bg-slate-800/60 backdrop-blur-md border border-slate-700/30 text-slate-400 hover:text-amber-100 rounded text-[10px] sm:text-xs tracking-widest uppercase transition-colors"
-                        >
-                            <Icon icon="mdi:arrow-left" width="1em" height="1em" className="inline-block mr-1" />
-                            Exit
-                        </button>
+                    <div className={`absolute top-0 left-0 right-0 p-2 sm:p-4 pointer-events-none z-10 ${isMounted ? 'page-fade-in' : 'opacity-0'}`}>
+                        {/* 顶部栏：Exit 按钮 + 标题 + 用户信息 */}
+                        <div className="flex justify-between items-center">
+                            <button
+                                onClick={onExit}
+                                className="pointer-events-auto px-2 sm:px-4 py-1.5 sm:py-2 bg-slate-900/40 hover:bg-slate-800/60 backdrop-blur-md border border-slate-700/30 text-slate-400 hover:text-amber-100 rounded-sm text-[10px] sm:text-xs tracking-widest uppercase transition-colors"
+                            >
+                                <Icon icon="mdi:arrow-left" width="1em" height="1em" className="inline-block mr-1" />
+                                Exit
+                            </button>
 
-                        <div className="flex items-center gap-2 sm:gap-4 pointer-events-auto flex-wrap justify-end">
-                            {user ? (
-                                <UserProfile user={user} onSignOut={() => setUser(null)} />
-                            ) : (
-                                <>
-                                    <CreditDisplay />
-                                    <button
-                                        onClick={() => setShowAuth(true)}
-                                        className="px-2 sm:px-4 py-1.5 sm:py-2 bg-slate-800/60 hover:bg-slate-800/80 
-                                         border border-slate-700/50 rounded-lg text-amber-200 
-                                         text-xs sm:text-sm transition-all duration-300"
-                                    >
-                                        登录
-                                    </button>
-                                </>
-                            )}
-                            <div className="text-right">
-                                <h1 className="text-lg sm:text-2xl text-amber-100 font-serif tracking-widest opacity-80 cinzel mb-1 sm:mb-2">
-                                    ETHER ARCANA
-                                </h1>
-                                {history.length > 0 && userQuestion && user && (
-                                    <button
-                                        onClick={() => setShowInterpretation(true)}
-                                        className="px-2 sm:px-4 py-1.5 sm:py-2 bg-gradient-to-r from-amber-600 to-amber-700 
-                                         hover:from-amber-500 hover:to-amber-600
-                                         text-white font-serif text-xs sm:text-sm tracking-wider rounded-lg
-                                         transition-all duration-300 shadow-lg shadow-amber-900/30"
-                                    >
-                                        <Icon icon="mdi:crystal-ball" width="1em" height="1em" className="inline-block mr-1" />
-                                        AI 解读
-                                    </button>
-                                )}
-                            </div>
+                            {/* 中间标题 */}
+                            <h1 className="text-base sm:text-xl text-amber-100/60 font-serif tracking-widest cinzel">
+                                ETHER ARCANA
+                            </h1>
+
+                            {/* 右侧占位 - 保持布局平衡 */}
+                            <div className="w-0" />
                         </div>
                     </div>
                 )}
 
-                {/* 风格选择器 - 显示在左侧 */}
+                {/* 左侧控制面板 - 在操作提示下方 */}
                 {isLoaded && history.length > 0 && userQuestion && user && (
-                    <div className="absolute top-20 left-2 sm:left-4 w-[calc(100%-1rem)] sm:w-64 max-w-64 z-10 pointer-events-auto">
-                        <StyleSelector
-                            selectedStyle={interpretationStyle}
-                            onStyleChange={setInterpretationStyle}
-                        />
-                        {/* AI Agent 按钮 */}
-                        <button
-                            onClick={() => setShowChat(true)}
-                            className="mt-3 sm:mt-4 w-full px-3 sm:px-4 py-2 bg-gradient-to-r from-indigo-600 to-purple-700 
-                                hover:from-indigo-500 hover:to-purple-600
-                                text-white font-serif text-xs sm:text-sm tracking-wider rounded-lg
-                                transition-all duration-300 shadow-lg shadow-indigo-900/30"
-                        >
-                            <Icon icon="mdi:message-text" width="1em" height="1em" className="inline-block mr-1" />
-                            智能对话
-                        </button>
-                        {/* 多牌阵分析按钮 */}
-                        {history.length >= 2 && (
-                            <button
-                                onClick={() => setShowSpreadAnalysis(true)}
-                                className="mt-3 sm:mt-4 w-full px-3 sm:px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-700 
-                                    hover:from-purple-500 hover:to-pink-600
-                                    text-white font-serif text-xs sm:text-sm tracking-wider rounded-lg
-                                    transition-all duration-300 shadow-lg shadow-purple-900/30"
-                            >
-                                <Icon icon="mdi:crystal-ball" width="1em" height="1em" className="inline-block mr-1" />
-                                多牌阵分析
-                            </button>
-                        )}
-                        {/* 实时语音对话按钮 */}
-                        <button
-                            onClick={() => setShowVoiceChat(true)}
-                            className="mt-3 sm:mt-4 w-full px-3 sm:px-4 py-2 bg-gradient-to-r from-cyan-600 to-blue-700 
-                                hover:from-cyan-500 hover:to-blue-600
-                                text-white font-serif text-xs sm:text-sm tracking-wider rounded-lg
-                                transition-all duration-300 shadow-lg shadow-cyan-900/30"
-                        >
-                            <Icon icon="mdi:microphone" width="1em" height="1em" className="inline-block mr-1" />
-                            语音对话
-                        </button>
+                    <div className="absolute top-[180px] sm:top-[160px] left-2 sm:left-4 w-auto max-w-[200px] z-10 pointer-events-auto">
+                        {/* 面板容器 - 使用首页设计语言 */}
+                        <div className="bg-slate-900/60 backdrop-blur-md border border-slate-700/30 rounded-sm p-3 sm:p-4 space-y-4">
+                            {/* AI 解读按钮 */}
+                            <div className="space-y-2">
+                                <div className="text-xs text-slate-500 uppercase tracking-wider">
+                                    AI 解读
+                                </div>
+                                <button
+                                    onClick={() => setShowInterpretation(true)}
+                                    className="w-full px-3 py-2.5 bg-slate-800/50 border border-amber-500/40
+                                     hover:bg-slate-800 hover:border-amber-500/60
+                                     text-amber-100 font-serif text-xs tracking-wider rounded-sm
+                                     transition-all duration-300 backdrop-blur-sm
+                                     flex items-center justify-center gap-2"
+                                >
+                                    <Icon icon="mdi:crystal-ball" width="1.2em" height="1.2em" />
+                                    <span>AI 解读</span>
+                                </button>
+                            </div>
+
+                            {/* 风格选择器 */}
+                            <StyleSelector
+                                selectedStyle={interpretationStyle}
+                                onStyleChange={setInterpretationStyle}
+                            />
+
+                            {/* 功能按钮组 */}
+                            <div className="space-y-2">
+                                <div className="text-xs text-slate-500 uppercase tracking-wider">
+                                    功能
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {/* 智能对话 */}
+                                    <button
+                                        onClick={() => setShowChat(true)}
+                                        className="group px-3 py-2.5 bg-slate-800/50 border border-slate-700 
+                                            hover:border-indigo-500/50 hover:bg-slate-800 
+                                            text-slate-300 hover:text-indigo-100
+                                            font-serif text-xs tracking-wider rounded-sm
+                                            transition-all duration-300 backdrop-blur-sm"
+                                    >
+                                        <Icon icon="mdi:message-text" width="1.2em" height="1.2em" className="mx-auto mb-1 block" />
+                                        <span className="block">对话</span>
+                                    </button>
+
+                                    {/* 语音对话 */}
+                                    <button
+                                        onClick={() => setShowVoiceChat(true)}
+                                        className="group px-3 py-2.5 bg-slate-800/50 border border-slate-700 
+                                            hover:border-cyan-500/50 hover:bg-slate-800 
+                                            text-slate-300 hover:text-cyan-100
+                                            font-serif text-xs tracking-wider rounded-sm
+                                            transition-all duration-300 backdrop-blur-sm"
+                                    >
+                                        <Icon icon="mdi:microphone" width="1.2em" height="1.2em" className="mx-auto mb-1 block" />
+                                        <span className="block">语音</span>
+                                    </button>
+
+                                    {/* 多牌阵分析 - 仅在有多张牌时显示 */}
+                                    {history.length >= 2 && (
+                                        <button
+                                            onClick={() => setShowSpreadAnalysis(true)}
+                                            className="group col-span-2 px-3 py-2 bg-slate-800/50 border border-slate-700 
+                                                hover:border-purple-500/50 hover:bg-slate-800 
+                                                text-slate-300 hover:text-purple-100
+                                                font-serif text-xs tracking-wider rounded-sm
+                                                transition-all duration-300 backdrop-blur-sm flex items-center justify-center gap-2"
+                                        >
+                                            <Icon icon="mdi:cards" width="1.2em" height="1.2em" />
+                                            <span>牌阵分析</span>
+                                        </button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 )}
 
@@ -631,37 +709,66 @@ const GamePage = ({
 
                 {/* UI: History */}
                 {isLoaded && (
-                    <div className={`absolute top-20 right-2 sm:right-4 bottom-4 w-[calc(100%-1rem)] sm:w-80 max-w-80 z-10 flex flex-col pointer-events-none ${isMounted ? 'page-fade-in' : 'opacity-0'}`}>
-                        <div className="flex-1 overflow-y-auto pointer-events-auto space-y-3 sm:space-y-4 pr-2 pb-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-                            {history.map((item, index) => (
-                                <div
-                                    key={item.timestamp}
-                                    className="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 p-3 sm:p-4 rounded-xl text-amber-50 shadow-lg transform transition-all duration-500 hover:scale-105 animate-in slide-in-from-right fade-in history-item"
-                                    data-delay={Math.min(index * 100, 1000).toString()}
-                                >
+                    <div className={`absolute top-24 sm:top-20 right-2 sm:right-4 w-72 sm:w-80 max-w-[320px] z-10 flex flex-col pointer-events-none ${isMounted ? 'page-fade-in' : 'opacity-0'}`}>
+                        <div
+                            ref={historyScrollRef}
+                            className="h-[60vh] overflow-hidden pointer-events-auto history-scrollbar"
+                            style={{ position: 'relative' }}
+                        >
+                            <div className="space-y-3 sm:space-y-4 pr-2 pb-4">
+                                {history.map((item, index) => (
                                     <div
-                                        onClick={() => handleCardClick(item.card, item.isReversed)}
-                                        className="cursor-pointer"
+                                        key={`${item.timestamp || Date.now()}-${item.card.id}-${index}`}
+                                        className="bg-slate-900/60 backdrop-blur-md border border-slate-700/50 p-3 sm:p-4 rounded-xl text-amber-50 shadow-lg transform transition-all duration-500 hover:scale-105 animate-in slide-in-from-right fade-in history-item"
+                                        data-delay={Math.min(index * 100, 1000).toString()}
                                     >
-                                        <HistoryCard result={item} />
-                                    </div>
-                                    <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-slate-700/50 flex items-center justify-between">
-                                        <div className="text-[10px] sm:text-xs text-indigo-300/60">
-                                            {new Date(item.timestamp).toLocaleTimeString()}
+                                        <div
+                                            onClick={() => handleCardClick(item.card, item.isReversed)}
+                                            className="cursor-pointer"
+                                        >
+                                            <HistoryCard result={item} />
                                         </div>
-                                        <div className="text-[10px] sm:text-xs text-slate-600 font-serif italic opacity-30">
-                                            #{item.card.id}
+                                        <div className="mt-2 sm:mt-3 pt-2 sm:pt-3 border-t border-slate-700/50 flex items-center justify-between">
+                                            <div className="text-[10px] sm:text-xs text-indigo-300/60">
+                                                {new Date(item.timestamp).toLocaleTimeString()}
+                                            </div>
+                                            <div className="text-[10px] sm:text-xs text-slate-600 font-serif italic opacity-30">
+                                                #{item.card.id}
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))}
 
-                            {history.length === 0 && (
-                                <div className="text-center text-slate-500 mt-20 italic font-serif opacity-50 text-sm sm:text-base">
-                                    The void awaits your question.
-                                    <br />
-                                    Draw a card to begin.
-                                </div>
+                                {history.length === 0 && (
+                                    <div className="text-center text-slate-500 mt-20 italic font-serif opacity-50 text-sm sm:text-base">
+                                        The void awaits your question.
+                                        <br />
+                                        Draw a card to begin.
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* 底部用户信息面板 */}
+                {isLoaded && (
+                    <div className="absolute bottom-4 right-4 pointer-events-none z-10">
+                        <div className="pointer-events-auto flex items-center gap-2">
+                            {user ? (
+                                <UserProfile user={user} onSignOut={() => setUser(null)} />
+                            ) : (
+                                <>
+                                    <CreditDisplay />
+                                    <button
+                                        onClick={() => setShowAuth(true)}
+                                        className="px-3 py-2 bg-slate-800/60 hover:bg-slate-800/80 
+                                         border border-slate-700/50 rounded-sm text-amber-200 
+                                         text-xs transition-all duration-300"
+                                    >
+                                        登录
+                                    </button>
+                                </>
                             )}
                         </div>
                     </div>

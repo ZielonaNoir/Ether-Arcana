@@ -135,8 +135,8 @@ export const CreditDisplay: React.FC = () => {
             onClick={() => setShowHistory(false)}
           />
           
-          {/* 历史记录面板 */}
-          <div className="absolute top-full right-0 mt-2 w-80 max-h-96 bg-slate-900/95 
+          {/* 历史记录面板 - 在按钮上方显示 */}
+          <div className="absolute bottom-full right-0 mb-2 w-80 max-h-96 bg-slate-900/95 
                         border border-slate-700/50 rounded-lg shadow-2xl z-50 
                         overflow-hidden backdrop-blur-sm">
             {/* 头部 */}

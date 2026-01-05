@@ -93,8 +93,8 @@ export const UserProfile: React.FC<UserProfileProps> = ({ user, onSignOut }) => 
         </div>
       </button>
 
-      {/* 下拉菜单 */}
-      <div className="absolute top-full right-0 mt-2 w-64 bg-slate-900/95 
+      {/* 下拉菜单 - 在按钮上方显示 */}
+      <div className="absolute bottom-full right-0 mb-2 w-64 bg-slate-900/95 
                     border border-slate-700/50 rounded-lg shadow-2xl opacity-0 
                     invisible group-hover:opacity-100 group-hover:visible
                     transition-all duration-300 z-50 backdrop-blur-sm">
