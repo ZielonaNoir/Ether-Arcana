@@ -6,7 +6,8 @@
     "dev": "bun --bun next dev",
     "build": "bun --bun next build",
     "start": "bun --bun next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:styles": "bun run scripts/check-inline-styles.ts"
   },
   "dependencies": {
     "@iconify/react": "^6.0.2",

@@ -9,11 +9,11 @@ body {
   margin: 0;
   overflow: hidden;
   background-color: #0f172a;
-  font-family: 'Cormorant Garamond', serif;
+  font-family: var(--font-cormorant), serif;
 }
 
 .cinzel {
-  font-family: 'Cinzel', serif;
+  font-family: var(--font-cinzel), serif;
 }
 
 /* Video mirror for MediaPipe hand detection */

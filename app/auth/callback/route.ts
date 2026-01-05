@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
-import { cookies } from 'next/headers';
 
 /**
  * OAuth 回调路由
@@ -29,7 +28,6 @@ export async function GET(request: NextRequest) {
   if (code) {
     try {
       // 创建 Supabase 客户端，使用 cookies 来存储会话
-      const cookieStore = await cookies();
       const supabase = createClient(supabaseUrl, supabaseAnonKey, {
         auth: {
           persistSession: true,

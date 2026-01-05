@@ -121,7 +121,7 @@ function getEnhancement(card: CardData): EnhancementType {
 /**
  * 获取卡片视觉效果配置
  */
-export function getCardVisualConfig(card: CardData, _isReversed: boolean = false): CardVisualConfig {
+export function getCardVisualConfig(card: CardData): CardVisualConfig {
   // 获取基础视觉效果
   const rarity = card.type === CardType.MAJOR
     ? getMajorArcanaRarity(card.id)
@@ -156,7 +156,7 @@ export function getCardVisualConfig(card: CardData, _isReversed: boolean = false
  * 获取卡片数据属性（用于 CSS 选择器）
  */
 export function getCardDataAttributes(card: CardData, isReversed: boolean = false): Record<string, string> {
-  const config = getCardVisualConfig(card, isReversed);
+  const config = getCardVisualConfig(card);
 
   return {
     'data-rarity': config.rarity,
@@ -174,7 +174,7 @@ export function getCardDataAttributes(card: CardData, isReversed: boolean = fals
  * 获取卡片 CSS 类名
  */
 export function getCardClassName(card: CardData, isReversed: boolean = false): string {
-  const config = getCardVisualConfig(card, isReversed);
+  const config = getCardVisualConfig(card);
   const classes: string[] = ['card'];
 
   // 添加稀有度类

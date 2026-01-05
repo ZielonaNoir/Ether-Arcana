@@ -8,7 +8,7 @@ import { supabase, TABLES } from '../../../lib/supabase';
  * PUT: 更新分账配置
  */
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const { data, error } = await supabase
       .from(TABLES.SPLIT_PAYMENT_CONFIGS)

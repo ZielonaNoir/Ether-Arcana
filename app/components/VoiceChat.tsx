@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { getCurrentUser } from '../lib/auth';
 import { hasEnoughCredits, consumeCredits, CREDIT_COSTS } from '../lib/credits-supabase';
 import { InterpretationStyle } from './AIInterpretation';
@@ -46,6 +46,110 @@ export const VoiceChat: React.FC<VoiceChatProps> = ({
   const recognitionRef = useRef<SpeechRecognition | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const messagesRef = useRef<Message[]>([]);
+
+  // 同步 messages 到 ref
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
+
+  // 播放语音回复
+  const playVoiceReply = useCallback(async (text: string, voiceStyle: InterpretationStyle) => {
+    try {
+      const response = await fetch('/api/fishaudio', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          text,
+          style: voiceStyle,
+          language: 'zh',
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('语音生成失败');
+      }
+
+      const data = await response.json();
+      const audioBlob = base64ToBlob(data.audio, `audio/${data.format || 'mp3'}`);
+      const audioUrl = URL.createObjectURL(audioBlob);
+
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+
+      await audio.play();
+
+      audio.addEventListener('ended', () => {
+        URL.revokeObjectURL(audioUrl);
+      });
+    } catch (err) {
+      console.error('Voice playback error:', err);
+      setError('语音播放失败');
+    }
+  }, []);
+
+  // 处理用户消息
+  const handleUserMessage = useCallback(async (text: string) => {
+    if (!text.trim()) return;
+
+    const userMessage: Message = {
+      role: 'user',
+      content: text,
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+    setIsProcessing(true);
+    setError(null);
+
+    try {
+      // 调用 API 获取 AI 回复
+      const response = await fetch('/api/voice-chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          question: question || text,
+          cards,
+          style,
+          conversationHistory: messagesRef.current.map((m) => ({
+            role: m.role,
+            content: m.content,
+          })),
+          currentMessage: text,
+        }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || '获取回复失败');
+      }
+
+      const data = await response.json();
+      const assistantMessage: Message = {
+        role: 'assistant',
+        content: data.reply,
+        timestamp: new Date(),
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+
+      // 播放语音回复
+      await playVoiceReply(data.reply, style);
+    } catch (err) {
+      console.error('Voice chat error:', err);
+      setError(err instanceof Error ? err.message : '处理消息失败');
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [question, cards, style, playVoiceReply]);
 
   // 初始化语音识别
   useEffect(() => {
@@ -105,7 +209,7 @@ export const VoiceChat: React.FC<VoiceChatProps> = ({
         audioRef.current.pause();
       }
     };
-  }, []);
+  }, [handleUserMessage]);
 
   // 按分钟计费
   useEffect(() => {
@@ -185,104 +289,6 @@ export const VoiceChat: React.FC<VoiceChatProps> = ({
     }
 
     onClose?.();
-  };
-
-  // 处理用户消息
-  const handleUserMessage = async (text: string) => {
-    if (!text.trim()) return;
-
-    const userMessage: Message = {
-      role: 'user',
-      content: text,
-      timestamp: new Date(),
-    };
-
-    setMessages((prev) => [...prev, userMessage]);
-    setIsProcessing(true);
-    setError(null);
-
-    try {
-      // 调用 API 获取 AI 回复
-      const response = await fetch('/api/voice-chat', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          question: question || text,
-          cards,
-          style,
-          conversationHistory: messages.map((m) => ({
-            role: m.role,
-            content: m.content,
-          })),
-          currentMessage: text,
-        }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || '获取回复失败');
-      }
-
-      const data = await response.json();
-      const assistantMessage: Message = {
-        role: 'assistant',
-        content: data.reply,
-        timestamp: new Date(),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
-
-      // 播放语音回复
-      await playVoiceReply(data.reply, style);
-    } catch (err) {
-      console.error('Voice chat error:', err);
-      setError(err instanceof Error ? err.message : '处理消息失败');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  // 播放语音回复
-  const playVoiceReply = async (text: string, voiceStyle: InterpretationStyle) => {
-    try {
-      const response = await fetch('/api/fishaudio', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          text,
-          style: voiceStyle,
-          language: 'zh',
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('语音生成失败');
-      }
-
-      const data = await response.json();
-      const audioBlob = base64ToBlob(data.audio, `audio/${data.format || 'mp3'}`);
-      const audioUrl = URL.createObjectURL(audioBlob);
-
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-
-      const audio = new Audio(audioUrl);
-      audioRef.current = audio;
-
-      await audio.play();
-
-      audio.addEventListener('ended', () => {
-        URL.revokeObjectURL(audioUrl);
-      });
-    } catch (err) {
-      console.error('Voice playback error:', err);
-      setError('语音播放失败');
-    }
   };
 
   // Base64 转 Blob

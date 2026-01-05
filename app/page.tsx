@@ -712,8 +712,7 @@ const GamePage = ({
                     <div className={`absolute top-24 sm:top-20 right-2 sm:right-4 w-72 sm:w-80 max-w-[320px] z-10 flex flex-col pointer-events-none ${isMounted ? 'page-fade-in' : 'opacity-0'}`}>
                         <div
                             ref={historyScrollRef}
-                            className="h-[60vh] overflow-hidden pointer-events-auto history-scrollbar"
-                            style={{ position: 'relative' }}
+                            className="h-[60vh] overflow-hidden pointer-events-auto history-scrollbar relative"
                         >
                             <div className="space-y-3 sm:space-y-4 pr-2 pb-4">
                                 {history.map((item, index) => (

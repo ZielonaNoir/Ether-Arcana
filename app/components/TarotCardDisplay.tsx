@@ -99,32 +99,17 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
       className={`card ${visualClassName} ${sizeClasses[size]} ${className} ${interactive ? 'cursor-pointer' : ''} overflow-hidden rounded-sm ${isRevealed ? 'revealed' : ''}`}
       {...dataAttributes}
       onClick={handleCardClick}
-      style={{
-        position: 'relative',
-        transformStyle: 'preserve-3d',
-      }}
     >
       {/* Pokemon Cards CSS 结构 */}
-      <div className="card__translater" style={{ width: '100%', height: '100%', position: 'relative' }}>
+      <div className="card__translater">
         <div
           className="card__rotator"
           style={{
             '--rx': isRevealed ? '0deg' : '180deg',
-            width: '100%',
-            height: '100%',
-            position: 'relative',
           } as React.CSSProperties & { '--rx': string }}
         >
           {/* 卡片背面 */}
-          <div
-            className="card__back"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backfaceVisibility: 'hidden',
-              WebkitBackfaceVisibility: 'hidden',
-            }}
-          >
+          <div className="card__back">
             <Image
               src={CARD_BACK_URL}
               alt="Card Back"
@@ -135,15 +120,7 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
           </div>
 
           {/* 卡片正面 */}
-          <div
-            className="card__front"
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backfaceVisibility: 'hidden',
-              WebkitBackfaceVisibility: 'hidden',
-            }}
-          >
+          <div className="card__front">
             <Image
               src={card.image}
               alt={card.name}
@@ -163,21 +140,9 @@ export const TarotCardDisplay: React.FC<TarotCardDisplayProps> = ({
 
             {/* 逆位标识 - 简洁设计，符合首页设计语言 */}
             {isReversed && (
-              <div
-                className="absolute top-1.5 right-1.5 z-20"
-              >
-                <div
-                  className="px-1.5 py-0.5 bg-slate-900/80 backdrop-blur-sm border border-amber-500/30 rounded-sm"
-                  style={{
-                    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.3)',
-                  }}
-                >
-                  <span
-                    className="text-xs font-serif tracking-wider text-amber-200"
-                    style={{
-                      fontFamily: "'Cormorant Garamond', serif",
-                    }}
-                  >
+              <div className="absolute top-1.5 right-1.5 z-20">
+                <div className="px-1.5 py-0.5 bg-slate-900/80 backdrop-blur-sm border border-amber-500/30 rounded-sm card-reversed-badge">
+                  <span className="text-xs font-serif tracking-wider text-amber-200 card-reversed-badge-text">
                     逆
                   </span>
                 </div>

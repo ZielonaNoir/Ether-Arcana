@@ -13,6 +13,8 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // 注意：内联样式检查通过自定义脚本进行
+  // 运行: bun run check:styles
 ]);
 
 export default eslintConfig;

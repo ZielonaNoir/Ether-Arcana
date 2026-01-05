@@ -9,7 +9,7 @@ import { createOrGetAffiliate } from '../../lib/split-payment';
  * POST: 创建推广者账户
  */
 
-export async function GET(_request: NextRequest) {
+export async function GET() {
   try {
     const user = await getCurrentUser();
     if (!user) {
