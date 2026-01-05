@@ -274,7 +274,51 @@ supabase db push
 
 ## 🚀 部署
 
-### Vercel 部署（推荐）
+### 服务器部署（推荐）
+
+详细的服务器部署指南请参考：
+
+- **[完整部署指南](./docs/部署指南.md)** - 从零开始的完整部署步骤
+- **[快速部署检查清单](./docs/快速部署检查清单.md)** - 部署检查清单
+
+#### 快速部署步骤
+
+1. **准备服务器环境**
+   - 安装 Bun/Node.js、Nginx、PM2、Certbot
+   - 配置防火墙开放 22、80、443 端口
+
+2. **部署项目**
+   ```bash
+   # 克隆项目
+   git clone https://github.com/ZielonaNoir/Ether-Arcana.git /var/www/ether-arcana
+   cd /var/www/ether-arcana
+   
+   # 安装依赖
+   bun install
+   
+   # 配置环境变量
+   cp env.example .env.local
+   # 编辑 .env.local 填入生产环境配置
+   
+   # 构建项目
+   bun run build
+   
+   # 使用 PM2 启动
+   pm2 start ecosystem.config.js
+   pm2 save
+   ```
+
+3. **配置 Nginx 反向代理**
+   - 参考 `nginx.conf.example` 创建 Nginx 配置
+   - 使用 Certbot 申请 SSL 证书
+
+4. **配置 Stripe Webhook**
+   - 在 Stripe Dashboard 设置 Webhook URL: `https://ether.cygnenoir.space/api/stripe/webhook`
+   - 更新 `.env.local` 中的 `STRIPE_WEBHOOK_SECRET`
+
+详细步骤请查看 [部署指南](./docs/部署指南.md)。
+
+### Vercel 部署（可选）
 
 1. 将代码推送到 Git 仓库
 2. 在 Vercel 中导入项目
@@ -285,13 +329,16 @@ supabase db push
 
 在部署平台配置以下环境变量：
 
-- `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
-- `STRIPE_SECRET_KEY`
-- `STRIPE_WEBHOOK_SECRET`
-- `KIMI_API_KEY`
-- `FISHAUDIO_API_KEY`
+- `NEXT_PUBLIC_APP_URL` - 应用 URL（生产环境）
+- `NEXT_PUBLIC_SUPABASE_URL` - Supabase 项目 URL
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` - Supabase 匿名密钥
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Stripe 公钥（生产环境）
+- `STRIPE_SECRET_KEY` - Stripe 密钥（生产环境）
+- `STRIPE_WEBHOOK_SECRET` - Stripe Webhook 签名密钥
+- `STRIPE_MONTHLY_PRICE_ID` - 月会员价格 ID
+- `STRIPE_YEARLY_PRICE_ID` - 年会员价格 ID
+- `KIMI_API_KEY` - Kimi API 密钥
+- `FISHAUDIO_API_KEY` - FishAudio API 密钥（可选）
 
 ### Supabase 配置
 
@@ -302,6 +349,8 @@ supabase db push
 ### Stripe 配置
 
 1. 在 Stripe Dashboard 中配置 Webhook 端点
+   - URL: `https://your-domain.com/api/stripe/webhook`
+   - 事件: `checkout.session.completed`, `customer.subscription.*`, `invoice.payment_succeeded`
 2. 使用生产环境的 API 密钥
 3. 测试支付流程
 

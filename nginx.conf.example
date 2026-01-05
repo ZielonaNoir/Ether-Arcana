@@ -1,0 +1,59 @@
+# Nginx 配置示例
+# 复制到 /etc/nginx/sites-available/ether-arcana
+# 然后创建符号链接: sudo ln -s /etc/nginx/sites-available/ether-arcana /etc/nginx/sites-enabled/
+
+server {
+    listen 80;
+    server_name ether.cygnenoir.space;
+
+    # 重定向到 HTTPS（配置 SSL 后取消注释）
+    # return 301 https://$server_name$request_uri;
+
+    # HTTP 配置（用于申请 SSL 证书）
+    location / {
+        proxy_pass http://localhost:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_cache_bypass $http_upgrade;
+        
+        # WebSocket 支持
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+
+    # 增加超时时间（用于 AI 请求）
+    proxy_connect_timeout 300s;
+    proxy_send_timeout 300s;
+    proxy_read_timeout 300s;
+}
+
+# HTTPS 配置（Certbot 会自动添加）
+# server {
+#     listen 443 ssl http2;
+#     server_name ether.cygnenoir.space;
+#
+#     ssl_certificate /etc/letsencrypt/live/ether.cygnenoir.space/fullchain.pem;
+#     ssl_certificate_key /etc/letsencrypt/live/ether.cygnenoir.space/privkey.pem;
+#
+#     location / {
+#         proxy_pass http://localhost:3000;
+#         proxy_http_version 1.1;
+#         proxy_set_header Upgrade $http_upgrade;
+#         proxy_set_header Connection 'upgrade';
+#         proxy_set_header Host $host;
+#         proxy_set_header X-Real-IP $remote_addr;
+#         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+#         proxy_set_header X-Forwarded-Proto $scheme;
+#         proxy_cache_bypass $http_upgrade;
+#     }
+#
+#     proxy_connect_timeout 300s;
+#     proxy_send_timeout 300s;
+#     proxy_read_timeout 300s;
+# }
+
